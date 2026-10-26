@@ -23,7 +23,6 @@ func main() {
 	defer stop()
 
 	token := os.Getenv("ADMIN_SECRET")
-
 	if token == "" {
 		log.Fatal("ADMIN_SECRET is required")
 	}
@@ -75,7 +74,7 @@ func main() {
 	// dump our registry so we can load it on next start
 	reg.Dump()
 	reg.DumpRoutes()	
-	shutdownctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	shutdownctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
 	defer cancel()
 	_ = proxySrv.Shutdown(shutdownctx)
 	_ = adminSrv.Shutdown(shutdownctx)
