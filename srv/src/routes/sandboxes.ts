@@ -151,6 +151,7 @@ sandboxesRoutes.get("/sandboxes", async (c: Context<Env>) => {
       query
         ? and(eq(sandboxes.user, user.id), like(sandboxes.name, `%${query}%`))
         : eq(sandboxes.user, user.id),
+        orderBy: sandboxes.createdAt,
   });
   return c.json({ results });
 });

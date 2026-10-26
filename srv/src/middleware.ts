@@ -21,9 +21,9 @@ export const validateSession = createMiddleware(async (c: Context<Env>, next: Ne
     },
   });
 
-  const expiresAt = session ? Date.parse(session.expiresAt) : NaN;
+  const expiresAt = session ? session.expiresAt: NaN;
 
-  if (!session || !Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+  if (!session || !Number.isFinite(expiresAt) || expiresAt <= new Date(Date.now())) {
     deleteCookie(c, SESSION_COOKIE);
     return c.json({ error: "unauthorized" }, 401);
   }

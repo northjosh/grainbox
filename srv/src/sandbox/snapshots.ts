@@ -76,7 +76,7 @@ export async function restoreSnapshot(id: string, name: string, user: Pick<User,
         hostPort: port,
         guestPort: DEFAULT_GUEST_PORT,
         image: snap.imageRef,
-        status: "active",
+        status: "running",
         memory,
         cpu,
       })

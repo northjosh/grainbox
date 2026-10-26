@@ -18,8 +18,8 @@ export const users = d.sqliteTable(
     salt: d.text().notNull(),
     limit: d.integer(),
     createdAt: d
-      .text()
-      .$defaultFn(() => (new Date(Date.now() + DEFAULT_EXPIRY_HOURS * 60 * 60 * 1000)).toISOString())
+      .integer({ mode: "timestamp_ms" })
+      .$defaultFn(() => new Date(Date.now() + DEFAULT_EXPIRY_HOURS * 60 * 60 * 1000))
       .notNull(),
   },
   (table) => [d.uniqueIndex("email_idx").on(table.email)],
@@ -36,12 +36,13 @@ export const sessions = d.sqliteTable("sessions", {
     .references(() => users.id, { onDelete: "cascade" }),
   sessionToken: d.text().notNull().unique(),
   expiresAt: d
-    .text()
-    .$defaultFn(() => new Date(Date.now() + SESSION_TTL_SECONDS * 1000).toISOString())
+    .integer({ mode: "timestamp_ms" })
+
+    .$defaultFn(() => new Date(Date.now() + SESSION_TTL_SECONDS * 1000))
     .notNull(),
   createdAt: d
-    .text()
-    .$defaultFn(() => new Date().toISOString())
+    .integer({ mode: "timestamp_ms" })
+    .$defaultFn(() => new Date())
     .notNull(),
 });
 
@@ -84,11 +85,11 @@ export const sandboxes = d.sqliteTable(
     status: d.text().$type<"paused" | "running" | "stopped">().default("running"),
     cpu: d.integer().default(1),
     createdAt: d
-      .text()
-      .$defaultFn(() => new Date().toISOString())
+      .integer({ mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
       .notNull(),
     expiresAt: d
-      .integer({ mode: 'timestamp_ms'})
+      .integer({ mode: "timestamp_ms" })
       .$defaultFn(() => new Date())
       .notNull(),
     emephemeral: d.integer({ mode: "boolean" }).default(true),
@@ -107,8 +108,8 @@ export const ports = d.sqliteTable(
     url: d.text().unique().notNull(),
     sandbox: d.text().references(() => sandboxes.id),
     createdAt: d
-      .text()
-      .$defaultFn(() => new Date().toISOString())
+      .integer({ mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
       .notNull(),
   },
   (table) => [d.uniqueIndex("idx_port_sandbox").on(table.number, table.sandbox)],
@@ -129,8 +130,8 @@ export const snapshots = d.sqliteTable(
       .references((): d.AnySQLiteColumn => users.id)
       .notNull(),
     createdAt: d
-      .text()
-      .$defaultFn(() => new Date().toISOString())
+      .integer({ mode: "timestamp_ms" })
+      .$defaultFn(() => new Date())
       .notNull(),
   },
   (table) => [d.uniqueIndex("snapshot_name_idx").on(table.name)],
